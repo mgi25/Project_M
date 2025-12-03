@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Pricing Suggestions</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 20px; }
+      h1 { margin-bottom: 10px; }
+      nav a { margin-right: 15px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+      th, td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+      }
+      th { background: #f4f4f4; }
+      .green { color: #0a8a0a; font-weight: bold; }
+      .red { color: #c00; font-weight: bold; }
+      .gray { color: #555; font-weight: bold; }
+      .toolbar { margin-top: 10px; }
+      .toolbar form { display: inline; }
+      button { padding: 4px 10px; }
+    </style>
+  </head>
+  <body>
+    <h1>Pricing Suggestions</h1>
+    <nav>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('products') }}">Products</a>
+    </nav>
+
+    <div class="toolbar">
+      <form method="post" action="{{ url_for('rescrape_all') }}">
+        <button type="submit">Rescrape all competitors now</button>
+      </form>
+    </div>
+
+    {% if suggestions %}
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>My Price</th>
+            <th>Min Competitor</th>
+            <th>Max Competitor</th>
+            <th>Avg Competitor</th>
+            <th>Suggestion</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in suggestions %}
+          <tr>
+            <td>{{ s.product_name }}</td>
+            <td>{{ "%.2f"|format(s.my_price) }}</td>
+            <td>{{ "%.2f"|format(s.min_price) }}</td>
+            <td>{{ "%.2f"|format(s.max_price) }}</td>
+            <td>{{ "%.2f"|format(s.avg_price) }}</td>
+            <td class="{{ s.color }}">{{ s.action }}</td>
+            <td>{{ s.detail }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No price data yet.</p>
+    {% endif %}
+  </body>
+</html>

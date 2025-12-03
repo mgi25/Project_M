@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Discover competitors – {{ product.product_name }}</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 20px; }
+      h1 { margin-bottom: 5px; }
+      nav a { margin-right: 15px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+      th, td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+      }
+      th { background: #f4f4f4; }
+      .error { color: #c00; margin-top: 10px; }
+      button { padding: 6px 12px; margin-top: 10px; }
+    </style>
+  </head>
+  <body>
+    <h1>Discover competitors – {{ product.product_name }}</h1>
+    <p>My price: <strong>{{ "%.2f"|format(product.my_price) }}</strong></p>
+
+    <nav>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('products') }}">Products</a>
+      <a href="{{ url_for('product_detail', product_id=product.id) }}">Back to competitors</a>
+    </nav>
+
+    <h2>Step 1 – Upload product image</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="file" name="image" accept="image/*">
+      <button type="submit">Analyse image (AI stub)</button>
+    </form>
+
+    {% if error_msg %}
+      <p class="error">{{ error_msg }}</p>
+    {% endif %}
+
+    {% if suggestions %}
+      <h2>Step 2 – Select competitors to add</h2>
+      <form method="post"
+            action="{{ url_for('save_discovered_competitors', product_id=product.id) }}">
+        <table>
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Name</th>
+              <th>URL</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in suggestions %}
+            <tr>
+              <td>
+                <input type="checkbox" name="selected" value="{{ loop.index0 }}">
+                <input type="hidden" name="name_{{
+                    loop.index0 }}" value="{{ s.name }}">
+                <input type="hidden" name="url_{{
+                    loop.index0 }}" value="{{ s.url }}">
+              </td>
+              <td>{{ s.name }}</td>
+              <td>{{ s.url }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <button type="submit">Add selected competitors &amp; scrape</button>
+      </form>
+    {% endif %}
+  </body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Competitors – {{ product.product_name }}</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 20px; }
+      h1 { margin-bottom: 5px; }
+      nav a { margin-right: 15px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+      th, td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+      }
+      th { background: #f4f4f4; }
+      form { margin-top: 20px; }
+      label { display: block; margin-top: 8px; }
+      input[type="text"] { width: 100%; padding: 6px; }
+      button { margin-top: 10px; padding: 6px 12px; }
+      .toolbar form { display: inline; margin-right: 10px; }
+      .status-ok { color: #0a8a0a; font-weight: bold; }
+      .status-error { color: #c00; font-weight: bold; }
+      .status-warn { color: #c58b00; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <h1>{{ product.product_name }}</h1>
+    <p>My price: <strong>{{ "%.2f"|format(product.my_price) }}</strong></p>
+
+    <nav>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('products') }}">Products</a>
+    </nav>
+
+    <div class="toolbar">
+      <form method="post"
+            action="{{ url_for('rescrape_product', product_id=product.id) }}">
+        <button type="submit">Rescrape competitors for this product</button>
+      </form>
+      <form method="get"
+            action="{{ url_for('discover_product_competitors', product_id=product.id) }}">
+        <button type="submit">Discover competitors from image (AI)</button>
+      </form>
+    </div>
+
+    <h2>Competitors</h2>
+
+    {% if competitors %}
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>URL</th>
+            <th>Last Price</th>
+            <th>In Stock</th>
+            <th>Last Scraped</th>
+            <th>Status</th>
+            <th>Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in competitors %}
+          {% set cls =
+              'status-ok' if c.last_status in ['OK','OK_AI']
+              else ('status-error' if c.last_status in ['ERROR_FETCH','AI_FAIL']
+                    else 'status-warn') %}
+          <tr>
+            <td>{{ c.competitor_name }}</td>
+            <td>
+              <a href="{{ c.url }}" target="_blank" rel="noopener">
+                {{ c.url }}
+              </a>
+            </td>
+            <td>
+              {% if c.price is not none %}
+                {{ "%.2f"|format(c.price) }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>
+              {% if c.in_stock == 1 %}
+                Yes
+              {% elif c.in_stock == 0 %}
+                No
+              {% else %}
+                Unknown
+              {% endif %}
+            </td>
+            <td>{{ c.captured_at or "-" }}</td>
+            <td class="{{ cls }}">{{ c.last_status or "-" }}</td>
+            <td>{{ c.last_error or "-" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No competitors yet.</p>
+    {% endif %}
+
+    <h2>Add new competitor</h2>
+    <form method="post"
+          action="{{ url_for('add_competitor', product_id=product.id) }}">
+      <label>
+        Competitor name:
+        <input type="text" name="competitor_name" required>
+      </label>
+      <label>
+        Competitor product URL:
+        <input type="text" name="competitor_url" required>
+      </label>
+      <button type="submit">Add &amp; scrape now</button>
+    </form>
+  </body>
+</html>
