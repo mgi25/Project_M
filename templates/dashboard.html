@@ -18,12 +18,13 @@
       .red { color: #c00; font-weight: bold; }
       .gray { color: #555; font-weight: bold; }
       .toolbar { margin-top: 10px; }
-      .toolbar form { display: inline; }
+      .toolbar form { display: inline-block; margin-right: 10px; }
       button { padding: 4px 10px; }
     </style>
   </head>
   <body>
     <h1>Pricing Suggestions</h1>
+
     <nav>
       <a href="{{ url_for('dashboard') }}">Dashboard</a>
       <a href="{{ url_for('products') }}">Products</a>
@@ -32,6 +33,10 @@
     <div class="toolbar">
       <form method="post" action="{{ url_for('rescrape_all') }}">
         <button type="submit">Rescrape all competitors now</button>
+      </form>
+
+      <form method="get" action="{{ url_for('export_suggestions') }}">
+        <button type="submit">Download suggestions (CSV)</button>
       </form>
     </div>
 
